@@ -1277,9 +1277,6 @@ class MessageHandler:
             fetch_individual,
             compute_credit_score,
             get_highest_creditor,
-            similarity,
-            normalize_phone,
-            phone_match_score,
         )
         from users.utils.validators import normalize_national_id, is_valid_zim_national_id
 
@@ -1683,40 +1680,40 @@ class MessageHandler:
                     person.save(update_fields=['user_status'])
                     return self.whatsapp.send_message(person.phone_number, "Got it, now send a picture of your national ID")
                     
-                
+            if person.user_status == 'verify_details':
                         
-            if message_text.lower() in ["confirm", "yes","1."]:
+                if message_text.lower() in ["confirm", "yes","1."]:
+                    
+                    return self.whatsapp.send_message(
+                        person.phone_number,
+                        "Please take a selfie and send the image to us for verification."
+                    )
                 
-                return self.whatsapp.send_message(
-                    person.phone_number,
-                    "Please take a selfie and send the image to us for verification."
-                )
-              
-            elif message_text == '2' or message_text.lower() in ["edit", "no","2."]:
-                person.user_mode = "edit_profile"
-                person.save(update_fields=['user_mode'])
-                message = "What do you want to edit?"
-                buttons = [
-                    {'id': '1', 'title': 'Name'},
-                    {'id': '2', 'title': 'ID Number'},
-                    {'id': '3', 'title': 'Address'},
-                    {'id':'4','title':"DOB"},
-                    {'id':'5','title':"Gender"},
-                    {'id': 'back', 'title': 'Back'},
-                    {'id': 'exit', 'title': 'Exit'},
-                ]
-                sections =[{
-                    "title": "Edit Options",
-                    "rows": buttons
-                }]
-                self.whatsapp.send_interactive_list(to_number=person.phone_number,body_text= message, sections=sections, button_text="Choose Action", footer_text="Please select an option.")
-                return True
-            elif message_text == '3' or message_text.lower() in ["exit", "quit", "q","cancel"]:
-                self.whatsapp.send_message(person.phone_number, "Signup has been cancelled.")
-                return True
-            else:
-                self.whatsapp.send_message(person.phone_number, "Invalid option. Please try again.")
-                return True
+                elif message_text == '2' or message_text.lower() in ["edit", "no","2."]:
+                    person.user_mode = "edit_profile"
+                    person.save(update_fields=['user_mode'])
+                    message = "What do you want to edit?"
+                    buttons = [
+                        {'id': '1', 'title': 'Name'},
+                        {'id': '2', 'title': 'ID Number'},
+                        {'id': '3', 'title': 'Address'},
+                        {'id':'4','title':"DOB"},
+                        {'id':'5','title':"Gender"},
+                        {'id': 'back', 'title': 'Back'},
+                        {'id': 'exit', 'title': 'Exit'},
+                    ]
+                    sections =[{
+                        "title": "Edit Options",
+                        "rows": buttons
+                    }]
+                    self.whatsapp.send_interactive_list(to_number=person.phone_number,body_text= message, sections=sections, button_text="Choose Action", footer_text="Please select an option.")
+                    return True
+                elif message_text == '3' or message_text.lower() in ["exit", "quit", "q","cancel"]:
+                    self.whatsapp.send_message(person.phone_number, "Signup has been cancelled.")
+                    return True
+                else:
+                    self.whatsapp.send_message(person.phone_number, "Invalid option. Please try again.")
+                    return True
         
         # =========================================================
         # STEP 7: OTP SETUP

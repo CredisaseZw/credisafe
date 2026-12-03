@@ -20,6 +20,10 @@ logger = logging.getLogger(__name__)
 @permission_classes([AllowAny])
 def whatsapp_webhook(request):
     """Webhook endpoint for WhatsApp messages - FULL MEDIA SUPPORT"""
+    from users.models import Person
+    from .whatsapp_client import WhatsAppClient
+    from django.core.cache import cache
+    import time
     try:
         # Parse the incoming data
         data = json.loads(request.body)
@@ -66,11 +70,26 @@ def whatsapp_webhook(request):
                 # --- TEXT MESSAGES ---
                 if message_type == 'text':
                     message_text = message.get('text', {}).get('body', '')
-                    logger.info(f"Text message from {from_number}: {message_text[:50]}...")
+                    # logger.info(f"Text message from {from_number}: {message_text[:50]}...")
                 
                 # --- IMAGE MESSAGES ---
                 elif message_type == 'image':
-                    from users.models import Person
+                    
+                    image_data = message.get('image', {})
+                    media_id = image_data.get('id')
+                    cache_key = f"whatsapp_last_image_{from_number}"
+
+                    last_image_time = cache.get(cache_key)
+                    current_time = time.time()
+
+                    if last_image_time and current_time - last_image_time < 3:
+                        continue
+
+                    cache.set(cache_key, current_time, timeout=10)
+                    media_url = (
+                        WhatsAppClient().download_whapi_image(media_id, from_number)
+                        if media_id else None
+                    )
                     person = Person.objects.filter(
                                         phone_number=from_number,
                                     ).first()
@@ -81,12 +100,9 @@ def whatsapp_webhook(request):
                     borrower_ob = Person.objects.filter(
                                         national_id=borrower_id,
                                     ).first()
-                    image_data = message.get('image', {})
-                    from .whatsapp_client import WhatsAppClient
-                    media_id = image_data.get('id')
                     if person and person.is_verified:
                         from_number = borrower_ob.phone_number if borrower_ob else from_number
-                    media_url = WhatsAppClient().download_whapi_image(media_id, from_number) if media_id else None
+                    # media_url = WhatsAppClient().download_whapi_image(media_id, from_number) if media_id else None
                     media_caption = image_data.get('caption', '')
                     # Set message text to indicate it's an image
                     message_text = f"[Image]{' - ' + media_caption if media_caption else ''}"

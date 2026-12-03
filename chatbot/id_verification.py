@@ -308,12 +308,6 @@ def verify_id_from_image(
     # Store extracted text
     person.id_verification_raw_text = raw_text[:5000]
 
-    logger.info(
-        "OCR text extracted for %s:\n%s",
-        person.phone_number,
-        raw_text,
-    )
-
     # --------------------------------------------------
     # STEP 4: Extract candidate ID numbers
     # --------------------------------------------------
