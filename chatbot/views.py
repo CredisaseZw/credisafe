@@ -56,6 +56,7 @@ def whatsapp_webhook(request):
                 
                 if from_number.endswith(BUSINESS_PHONE_NUMBER):
                     direction = 'outgoing'
+                    continue  # Skip outgoing messages for now
                 # Extract message content based on type
                 message_text = ""
                 media_url = None
