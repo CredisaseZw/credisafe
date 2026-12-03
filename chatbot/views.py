@@ -74,18 +74,13 @@ def whatsapp_webhook(request):
                 
                 # --- IMAGE MESSAGES ---
                 elif message_type == 'image':
-                    
+                    from chatbot.utils import should_process_image
                     image_data = message.get('image', {})
                     media_id = image_data.get('id')
-                    cache_key = f"whatsapp_last_image_{from_number}"
 
-                    last_image_time = cache.get(cache_key)
-                    current_time = time.time()
-
-                    if last_image_time and current_time - last_image_time < 3:
+                    if not should_process_image(from_number):
                         continue
 
-                    cache.set(cache_key, current_time, timeout=10)
                     media_url = (
                         WhatsAppClient().download_whapi_image(media_id, from_number)
                         if media_id else None
