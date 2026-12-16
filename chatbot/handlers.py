@@ -879,7 +879,7 @@ class MessageHandler:
         # Footer
         message += (
             "\n\n━━━━━━━━━━━━━━━━━━\n"
-            f"©Credisafe - powered by *Fincheck*\nStatement generated: "
+            f"©Credi - powered by *Fincheck*\nStatement generated: "
             f"{timezone.now().strftime('%d %b %Y %H:%M')}\n\n"
             "If you believe any information is incorrect or need help, "
             f"please contact us here: \n{whatsapp_link}"
@@ -1785,9 +1785,6 @@ class MessageHandler:
             
             # Check if person exists in DB first
             borrower_ob = Person.objects.filter(national_id=nid).first()
-
-            if person.messages.filter(content__iexact="give credit",timestamp__date=timezone.now().date()).exists() and (borrower_ob and borrower_ob.uploader == person and borrower_ob.created_at.date() == timezone.now().date()):
-                require_otp=False
             
             # Fetch data from API
             try:
@@ -1800,7 +1797,7 @@ class MessageHandler:
                 if api_data:
                     self.handle_existing_borrower(person, api_data, nid, borrower_ob)
                 if not borrower_ob.is_verified and borrower_ob.address:
-                    response = "This person is not yet verified, wait for verification updates\nRegards,\nCrediSafe"
+                    response = "This person is not yet verified, wait for verification updates\nRegards,\nCredi"
                     self.whatsapp.send_message(person.phone_number, response)
                     return True
                 if person.verification_status == 'rejected':
